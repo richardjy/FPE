@@ -449,13 +449,18 @@ function loadStravaID() {
           $.get('https://www.strava.com/api/v3/activities/' + stravaActivityID + '?include_all_efforts=false&access_token='
             + stravaAccessToken, function(data, status){
               //console.log(data);
-              gpxRouteName = data.name.replace(/[^\x20-\x7E]/g, '').trim(); //get rid of non-printing characters
-              gpxRouteName = 'Strava: ' + gpxRouteName + ' (' + stravaActivityID +')';
+              var activityName = data.name.replace(/[^\x20-\x7E]/g, '').trim(); //get rid of non-printing characters
+              var routeName = 'Strava: ' + activityName + ' (' + stravaActivityID +')';
               // get gpx data
               $.get('https://www.strava.com/api/v3/activities/' + stravaActivityID + '/streams?keys=latlng&key_by_type=true&access_token='
                 + stravaAccessToken, function(data, status){
                   //console.log(data);
                   //console.log(data.latlng.data);
+                  if (!data || !data.latlng || !Array.isArray(data.latlng.data) || data.latlng.data.length < 2) {
+                    window.alert("This Strava activity has no GPS track to display.");
+                    return;
+                  }
+                  gpxRouteName = routeName;
                   var stravaGPX = L.Polyline.PolylineEditor(data.latlng.data, {color: 'blue', maxMarkers: 500}).addTo(gpxdata);
                   // updated line gpxdata.getLayers()[0].toGeoJSON()
                   //  sizeof  gpxdata.getLayers().length  last = length-1
